@@ -94,3 +94,8 @@ with open(SEEN_FILE, "w", encoding="utf-8") as f:
         f.write(sid + "\n")
 
 print(f"체크 완료 / 신규 발송: {len(new_alerts)}건")
+requests.post(
+    f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage",
+    data={"chat_id": TG_CHAT_ID, "text": "✅ 깃허브-텔레그램 연동 정상 작동 테스트입니다!"},
+    timeout=10,
+)
