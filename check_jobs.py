@@ -1,4 +1,5 @@
 import os
+import time
 import requests
 import xml.etree.ElementTree as ET
 from urllib.parse import unquote
@@ -22,8 +23,26 @@ params = {
     "numOfRows": "100",
 }
 
-response = requests.get(URL, params=params, timeout=15)
-root = ET.fromstring(response.text)
+response = None
+for attempt in range(2):
+    try:
+        response = requests.get(URL, params=params, timeout=30)
+        response.raise_for_status()
+        break
+    except Exception as e:
+        print(f"{attempt + 1}차 API 요청 실패: {e}")
+        if attempt == 0:
+            time.sleep(5)
+
+if response is None:
+    print("공공데이터포털 일시 응답 지연으로 이번 회차는 건너뜁니다.")
+    raise SystemExit(0)
+
+try:
+    root = ET.fromstring(response.text)
+except Exception as e:
+    print(f"XML 파싱 오류: {e}")
+    raise SystemExit(0)
 
 new_alerts = []
 
@@ -67,7 +86,7 @@ for alert in new_alerts:
             "parse_mode": "HTML",
             "disable_web_page_preview": True,
         },
-        timeout=10,
+        timeout=15,
     )
 
 with open(SEEN_FILE, "w", encoding="utf-8") as f:
