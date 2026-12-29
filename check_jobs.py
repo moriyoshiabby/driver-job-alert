@@ -62,7 +62,7 @@ for item in root.findall(".//item"):
     seen_ids.add(empmn_sn)
 
     combined_text = f"{title} {job_type}"
-    exclude_keywords = ["공무직", "기간제", "임기제", "시간선택제", "대체", "청원경찰"]
+    exclude_keywords = ["공무직", "기간제", "시간선택제", "대체", "청원경찰"]
 
     if "운전" in combined_text and not any(ex in combined_text for ex in exclude_keywords):
         link = f"https://www.gojobs.go.kr/apmView.do?empmnSn={empmn_sn}"
